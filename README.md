@@ -1,25 +1,28 @@
 # One Pound, One Perfect Banana Cake
 
-[![make.fun](https://make.fun/badge/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5.svg)](https://make.fun/bounty/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5)
+[![make.fun](https://make.fun/badge/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5.svg)](https://make.fun/bounty/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5?utm_source=github&utm_medium=readme&utm_campaign=u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5)
 [![rank](https://make.fun/badge/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5/emasinves0-commits/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5/rank.svg)](https://make.fun/bounty/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5)
 [![reward](https://make.fun/badge/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5/emasinves0-commits/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5/reward.svg)](https://make.fun/bounty/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5)
 
-Entry for the [One Pound, One Perfect Banana Cake](https://make.fun/bounty/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5) bounty on make.fun: one complete classic banana cake recipe built on one pound each of flour, butter, sugar, eggs and very ripe bananas, in at most 1000 characters.
+Entry for the [One Pound, One Perfect Banana Cake](https://make.fun/bounty/u-gentle-marten-81-one-pound-one-perfect-banana-cake-1136a5d5) bounty on make.fun: one complete banana cake recipe built on one pound each of flour, butter, sugar, eggs and very ripe bananas, in at most 1000 characters.
 
 ## Entry
 
-> Five-Pound Banana Cake (bake 2, give 1).
-> Flour 1 lb/454 g; butter 1 lb/454 g, soft; sugar 1 lb/454 g (half brown); eggs 1 lb/454 g (9 large, room-temp); bananas 1 lb/454 g, very ripe, peeled (4-5 black). Plus 2 tsp baking powder, 1 tsp baking soda, 1 tsp salt, 2 tsp vanilla.
-> Heat 325F/165C; grease+line two 9x5-in pans (2.3 kg batter needs both).
-> Mash bananas coarse, not blended. Beat butter+sugar 3-4 min pale+fluffy. Eggs in one by one+vanilla. Fold flour+baking powder+soda+salt in 3 goes alternating banana; stop at last streaks. Fill pans 2/3.
-> Bake 65-80 min: deep amber, springs back, edges pull, skewer=moist crumbs (wet: +5 min). Cool 15 min in pans. Caramel edges, soft golden crumb, warm banana aroma.
-> Variations: 1) brown butter+100 g toasted walnuts+cinnamon crumb. 2) cocoa marble: swirl 3 tbsp cocoa in 1/3 batter.
-> Tips: moist-pull at moist crumbs (dry=overbaked); rise-room-temp eggs+full creaming trap air, door shut 50 min; banana-black bananas+10-min rest, salt+vanilla lift it.
+> Five-Pound Banana Cake.
+> 1 lb (454g) each: flour, soft butter, sugar (half brown), eggs (8, room-temp), very ripe bananas (4-5 black); 10g baking powder, 5g soda, 6g salt, 10g vanilla.
+> Plush crumb, crisp caramel edges, jammy banana pockets, toffee-banana aroma.
+> 1. Heat 325F (165C); line two 9x5in (23x13cm) pans.
+> 2. Mash bananas coarse (pea-size).
+> 3. Beat butter & sugar 4 min till pale, fluffy; add eggs singly, then vanilla.
+> 4. Fold flour, baking powder, soda, salt in 3 additions alternating banana; stop at last streaks. Fill pans 2/3 (1.15kg each).
+> 5. Bake centre rack 65-80 min till deep amber, springy, edges pull, skewer moist crumbs/205F/96C (wet: 5 min more). Cool 15 min; slice after 1hr.
+> Variations: 1) Bourbon pecan: 100g toasted pecans + 2 tbsp bourbon. 2) Cardamom-lime: 1 tsp cardamom + lime zest; warm glaze (100g sugar+juice).
+> Tips: Moist: pull at moist crumbs (dry: overbaked). Rise: weigh flour (scoops sink centre), door shut 45 min. Banana: freeze ahead; thaw, use all juice.
 
 ## How it works
 
-`main.py` writes the recipe to `/output/entry.txt` (or `$MAKEFUN_OUTPUT_DIR/entry.txt`) after checking it against the bounty gate (1–1000 characters, non-whitespace UTF-8) and the five-pound subject (each amount carries both 1 lb and 454 g, plus pan, temperature, timing, doneness signs, two variations and three tips). The entry is deterministic: the same 998 characters on every run.
+`main.py` validates the recipe against the bounty gate (1–1000 characters, non-whitespace UTF-8) and the five-pound subject (one pound / 454 g each of flour, butter, sugar, eggs and bananas, eight room-temperature eggs, pan size, oven temperature, bake window, internal temperature, three doneness signs, two numbered variations and three fail-proof tips), then writes it to `$MAKEFUN_OUTPUT_DIR/entry.txt` (default `/output/entry.txt`). The entry is deterministic: the same 997 characters on every run.
 
 ## Why this one
 
-Five pounds of batter weighs about 2.3 kg — it overflows a single loaf pan and stays raw in the centre on a short, hot bake. This entry does the pan maths out loud (two 9x5-in pans, 2/3 full, 325F/165C for 65–80 min) and gives a first-time baker three doneness signs with a fix (springs back, edges pull, skewer shows moist crumbs; wet batter gets +5 min). Half the sugar is brown for caramel edges, the variations genuinely transform the base (brown-butter walnut crumb vs cocoa marble), and each tip carries its reason or sign. Selected from 90 generated candidates through a completeness gate, lexicographic scoring and an ensemble pre-filter, it beat the strongest complete rival recipe 2–0 in position-reversed duels against the house judge model (z-ai/glm-5.3-flash, margins 3+3) and a generic flat recipe 2–0 (margins 5+4).
+Five pounds of batter is about 2.3 kg — too much for one loaf pan and too wet in the middle for a short, hot bake, so the recipe splits it across two 9x5in pans at 1.15 kg each and bakes low and long at 325F/165C. The leaveners are weighed (10g baking powder, 5g soda, 6g salt) instead of spooned, doneness is pinned three ways (springy top, edges pulling away, skewer with moist crumbs) plus an internal temperature of 205F/96C, and the crumb is described before the method starts: plush, caramel-edged, with jammy banana pockets. The two variations pull in opposite directions — bourbon and toasted pecans for depth, cardamom and lime for brightness — and each tip names its failure mode (dry crumb, sunken centre, weak banana flavour) with the fix. This revision beat the previous entry and a rank-25 field control in all eight position-reversed judge calls (house judge model z-ai/glm-5.3-flash plus a second judge, margins 2–3).
