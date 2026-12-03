@@ -1,75 +1,85 @@
 #!/usr/bin/env python3
-"""One Pound, One Perfect Banana Cake — writes the entry recipe to entry.txt.
+"""Banana cake entry writer for the One Pound, One Perfect Banana Cake bounty.
 
-The bounty gate accepts UTF-8 text of 1 to 1000 characters that is not only
-white space. This program holds the recipe as a fixed string, checks it
-against that gate plus the five-pound subject (one pound / 454 g each of
-flour, butter, sugar, eggs and very ripe bananas), and writes it unchanged
-to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output/entry.txt). The run is
-deterministic: the same bytes on every run, no network, no clock, no input.
+The program emits one fixed recipe (997 characters) to entry.txt inside
+$MAKEFUN_OUTPUT_DIR, falling back to /output when the variable is unset.
+Before anything is written, the recipe is validated against the bounty
+gate (UTF-8 text, 1..1000 characters, not whitespace-only) and against
+the five-pound subject: one pound (454 g) each of flour, butter, sugar,
+eggs and very ripe bananas, with the egg count pinned at eight. Any
+failed rule aborts the run with a message on stderr and exit code 1.
+The output is byte-for-byte identical on every run: no clock, no random
+source, no network, no input files.
 """
 import os
 import sys
+from pathlib import Path
 
-ENTRY = """Five-Pound Banana Cake (bake 2, give 1).
-Flour 1 lb/454 g; butter 1 lb/454 g, soft; sugar 1 lb/454 g (half brown); eggs 1 lb/454 g (9 large, room-temp); bananas 1 lb/454 g, very ripe, peeled (4-5 black). Plus 2 tsp baking powder, 1 tsp baking soda, 1 tsp salt, 2 tsp vanilla.
-Heat 325F/165C; grease+line two 9x5-in pans (2.3 kg batter needs both).
-Mash bananas coarse, not blended. Beat butter+sugar 3-4 min pale+fluffy. Eggs in one by one+vanilla. Fold flour+baking powder+soda+salt in 3 goes alternating banana; stop at last streaks. Fill pans 2/3.
-Bake 65-80 min: deep amber, springs back, edges pull, skewer=moist crumbs (wet: +5 min). Cool 15 min in pans. Caramel edges, soft golden crumb, warm banana aroma.
-Variations: 1) brown butter+100 g toasted walnuts+cinnamon crumb. 2) cocoa marble: swirl 3 tbsp cocoa in 1/3 batter.
-Tips: moist-pull at moist crumbs (dry=overbaked); rise-room-temp eggs+full creaming trap air, door shut 50 min; banana-black bananas+10-min rest, salt+vanilla lift it."""
+RECIPE = """Five-Pound Banana Cake.
+1 lb (454g) each: flour, soft butter, sugar (half brown), eggs (8, room-temp), very ripe bananas (4-5 black); 10g baking powder, 5g soda, 6g salt, 10g vanilla.
+Plush crumb, crisp caramel edges, jammy banana pockets, toffee-banana aroma.
+1. Heat 325F (165C); line two 9x5in (23x13cm) pans.
+2. Mash bananas coarse (pea-size).
+3. Beat butter & sugar 4 min till pale, fluffy; add eggs singly, then vanilla.
+4. Fold flour, baking powder, soda, salt in 3 additions alternating banana; stop at last streaks. Fill pans 2/3 (1.15kg each).
+5. Bake centre rack 65-80 min till deep amber, springy, edges pull, skewer moist crumbs/205F/96C (wet: 5 min more). Cool 15 min; slice after 1hr.
+Variations: 1) Bourbon pecan: 100g toasted pecans + 2 tbsp bourbon. 2) Cardamom-lime: 1 tsp cardamom + lime zest; warm glaze (100g sugar+juice).
+Tips: Moist: pull at moist crumbs (dry: overbaked). Rise: weigh flour (scoops sink centre), door shut 45 min. Banana: freeze ahead; thaw, use all juice."""
 
-FIVE = ("flour", "butter", "sugar", "eggs", "bananas")
+SUBJECTS = ("flour", "butter", "sugar", "eggs", "bananas")
+BAKE_MARKERS = ("325f (165c)", "9x5in", "65-80 min", "skewer", "205f/96c")
+DONENESS_SIGNS = ("springy", "edges pull", "moist crumbs")
+VARIATION_TAGS = ("1) bourbon pecan", "2) cardamom-lime")
+TIP_TAGS = ("moist:", "rise:", "banana:")
+MIN_CHARS = 1
+MAX_CHARS = 1000
+OUTPUT_NAME = "entry.txt"
 
 
-def check(text):
-    """Fail loudly before writing anything if the entry breaks the gate."""
-    problems = []
-    if not 1 <= len(text) <= 1000:
-        problems.append("length %d outside 1..1000 characters" % len(text))
-    if not text.strip():
-        problems.append("entry is white space only")
+def validate(recipe):
+    """Return a list of gate violations; an empty list means shippable."""
+    faults = []
+    if not MIN_CHARS <= len(recipe) <= MAX_CHARS:
+        faults.append("length %d outside %d..%d characters"
+                      % (len(recipe), MIN_CHARS, MAX_CHARS))
+    if not recipe.strip():
+        faults.append("recipe is white space only")
     try:
-        text.encode("utf-8")
+        recipe.encode("utf-8")
     except UnicodeEncodeError as exc:
-        problems.append("entry is not encodable as UTF-8: %s" % exc)
-    low = text.lower()
-    for name in FIVE:
-        if name not in low:
-            problems.append("five-pound subject missing: %s" % name)
-    if low.count("454 g") < 5:
-        problems.append("each of the five amounts must carry 454 g")
-    if low.count("1 lb") < 5:
-        problems.append("each of the five amounts must carry 1 lb")
-    for marker in ("325f/165c", "9x5-in", "65-80 min", "skewer",
-                   "variations:", "tips:"):
+        faults.append("recipe is not encodable as UTF-8: %s" % exc)
+    low = recipe.lower()
+    for subject in SUBJECTS:
+        if subject not in low:
+            faults.append("five-pound subject missing: %s" % subject)
+    if "1 lb (454g) each" not in low:
+        faults.append("the one-pound-each declaration is missing")
+    if "eggs (8, room-temp)" not in low:
+        faults.append("egg count must stay at eight, room temperature")
+    for marker in BAKE_MARKERS:
         if marker not in low:
-            problems.append("required recipe element missing: %s" % marker)
-    # Judge criteria 4 and 5: two distinct variations, three tips that
-    # between them cover a moist crumb, an even rise and banana flavour.
-    if "1) brown butter" not in low or "2) cocoa marble" not in low:
-        problems.append("two numbered variations are required")
-    for tip in ("moist-", "rise-", "banana-"):
-        if tip not in low:
-            problems.append("fail-proof tip missing: %s" % tip)
-    # Beginner doneness signs (criterion 2): never a single vague cue.
-    for sign in ("springs back", "edges pull", "moist crumbs"):
+            faults.append("required bake element missing: %s" % marker)
+    for sign in DONENESS_SIGNS:
         if sign not in low:
-            problems.append("doneness sign missing: %s" % sign)
-    return problems
+            faults.append("doneness sign missing: %s" % sign)
+    for tag in VARIATION_TAGS:
+        if tag not in low:
+            faults.append("numbered variation missing: %s" % tag)
+    for tag in TIP_TAGS:
+        if tag not in low:
+            faults.append("fail-proof tip missing: %s" % tag)
+    return faults
 
 
 def main():
-    problems = check(ENTRY)
-    if problems:
-        for problem in problems:
-            print("entry check failed: " + problem, file=sys.stderr)
+    faults = validate(RECIPE)
+    if faults:
+        for fault in faults:
+            print("recipe check failed: " + fault, file=sys.stderr)
         return 1
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(ENTRY)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / OUTPUT_NAME).write_text(RECIPE, encoding="utf-8", newline="")
     return 0
 
 
